@@ -9,11 +9,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Unpack MYRA project zip
+      - name: Unpack newest project zip
         run: |
+          ZIP="$(git log -1 --format= --name-only --diff-filter=AM -- '*.zip' | head -1)"
+          echo "Building from: $ZIP"
           mkdir src
-          unzip -q "MYRA-latest (1).zip" -d src
+          unzip -q "$ZIP" -d src
+
+      - name: Add sherpa-onnx native libraries
+        run: |
+          curl -fsSL --retry 3 -o /tmp/sherpa.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-android.tar.bz2
+          mkdir -p /tmp/sherpa
+          tar -xjf /tmp/sherpa.tar.bz2 -C /tmp/sherpa
+          for abi in arm64-v8a armeabi-v7a; do
+            mkdir -p src/app/src/main/jniLibs/$abi
+            cp /tmp/sherpa/jniLibs/$abi/libonnxruntime.so /tmp/sherpa/jniLibs/$abi/libsherpa-onnx-jni.so src/app/src/main/jniLibs/$abi/
+          done
+          ls -la src/app/src/main/jniLibs/*
 
       - uses: actions/setup-java@v4
         with:
