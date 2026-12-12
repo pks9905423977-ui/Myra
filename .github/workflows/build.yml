@@ -13,7 +13,7 @@ jobs:
       - name: Unpack MYRA project zip
         run: |
           mkdir src
-          unzip -q MYRA-latest.zip -d src
+          unzip -q MYRA-latest (1).zip -d src
 
       - uses: actions/setup-java@v4
         with:
